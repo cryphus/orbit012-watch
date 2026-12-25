@@ -111,7 +111,7 @@ const budgetEvent = ref('Пока бюджет не изменялся')
 const panelEvent = ref('Количесство солнечных понелей:2')
 const statusEvent = ref('Состояние станции:станция стабильна')
 const missionEvent = ref('Готовность к  миссие: заблокированно')
-const moduleEvent = ref('Ожидает TODO 4')
+const moduleEvent = ref('Изменений не было')
 const saveEvent = ref('Автосохранение не реализовано')
 const settings = ref({ notifications: true, compact: false })
 const settingsEvent = ref('Ожидает TODO 7')
@@ -136,16 +136,16 @@ watch(balance, (newValue, oldValue) => {
 // TODO WATCH 1. Отслеживание количества солнечных панелей.
 // Напиши watch для panels. Когда число изменится, обнови panelEvent.
 // Пример результата при первой покупке: «Панели: 3 → 4».
-watch(balance, (newValue, oldValue) => {
+watch(panels, (newValue, oldValue) => {
   panelEvent.value = `Количество солнечных панелей ${oldValue} → ${newValue} CR`
-  console.log('[ORBIT] Бюджет:', oldValue, '→', newsValue)
+  console.log('[ORBIT] Бюджет:', oldValue, '→', newValue)
 })
 // TODO WATCH 2. Отслеживание вычисляемого состояния станции.
 // Напиши watch для stationStatus. Записывай в statusEvent переход между статусами.
 // Например: «Станция стабильна → Низкий запас энергии».
-watch(balance, (newValue, oldValue) => {
-  statusEvent.value = `Станция стабильна ${oldValue} → ${newValue}Низкий запас энергии CR`
-  console.log('[ORBIT] Станция стабильна', oldValue, '→', 'Низкий запас энергии, {newValue}')})
+watch(stationStatus, (newValue, oldValue) => {
+  statusEvent.value =  `${oldValue} → ${newValue}`})
+
 // TODO WATCH 3. Готовность к миссии.
 watch(canLaunch,(newValue,oldValue) =>{
   if (canLaunch.value==true){
@@ -160,6 +160,9 @@ watch(canLaunch,(newValue,oldValue) =>{
 // чтобы сообщение появилось сразу после запуска страницы.
 
 // TODO WATCH 4. Наблюдение за несколькими источниками.
+watch([labs,crew,homes,expeditions],(newValue)=>{
+  moduleEvent.value = `Лаб: ${newValue[0]}, Жильё: ${newValue[1]}, Экипаж: ${newValue[2]}, Миссий: ${newValue[3]}`
+})
 // Напиши ОДИН watch за массивом [labs, homes, crew, expeditions].
 // При изменении любого значения запиши в moduleEvent все четыре
 // актуальных числа, например «Лаб: 2, Жильё: 2, Экипаж: 4, Миссий: 0».
