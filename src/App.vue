@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 // Исходные данные станции. Этот блок уже готов.
 const panels = ref(3)
@@ -9,27 +9,23 @@ const crew = ref(4)
 const balance = ref(3000)
 const expeditions = ref(0)
 
-// =====================================================
-// РАБОЧАЯ ЗОНА УЧЕНИКА: 8 микрозадач, 12 свойств computed.
-// Меняй только содержимое функций внутри computed().
-// =====================================================
-
-// TODO 1. Производство энергии
+// Вычисляемые свойства из прошлого занятия.
+// computed: 1. Производство энергии
 const energyProduction = computed(() => {
   return panels.value*50
 })
 
-// TODO 2. Потребление энергии
+// computed: 2. Потребление энергии
 const energyConsumption = computed(() => {
   return labs.value*40 + homes.value*20 + crew.value*5
 })
 
-// TODO 3. Энергетический баланс
+// computed: 3. Энергетический баланс
 const energyBalance = computed(() => {
   return energyProduction.value-energyConsumption.value
 })
 
-// TODO 4. Состояние станции
+// computed: 4. Состояние станции
 const stationStatus = computed(() => {
   if (energyBalance.value < 0){
     return 'Авария'
@@ -43,7 +39,7 @@ const stationStatus = computed(() => {
   
 })
 
-// TODO 5. Вместимость и свободные места
+// computed: 5. Вместимость и свободные места
 const maxCrew = computed(() => {
   return homes.value*3
 })
@@ -52,8 +48,7 @@ const freePlaces = computed(() => {
   return maxCrew.value - crew.value
 })
 
-// TODO 6. Проверки доступности покупок
-// Временное true позволяет строить модули до задания 6.
+// computed: 6. Проверки доступности покупок
 const canBuildPanel = computed(() => {
   if (balance.value >= 500){
     return true
@@ -81,7 +76,6 @@ const canBuildHome = computed(() => {
   }
 })
 
-// Найм заблокирован до реализации задания 6.
 const canHireCrew = computed(() => {
   if(balance.value >= 200 && freePlaces.value>0){
     return true
@@ -91,9 +85,9 @@ const canHireCrew = computed(() => {
   }
 })
 
-// TODO 7. Готовность к экспедиции
+// computed: 7. Готовность к экспедиции
 const canLaunch = computed(() => {
-  if (energyProduction.value>= 50 && crew.value >= 6 && labs.value>=2){
+  if (energyBalance.value >= 50 && crew.value >= 6 && labs.value>=2){
     return true
   }
   else{
@@ -102,10 +96,86 @@ const canLaunch = computed(() => {
   
 })
 
-// TODO 8. Уровень развития
+// computed: 8. Уровень развития
 const stationLevel = computed(() => {
   return 'Не рассчитано'
 })
+
+// =====================================================
+// НОВАЯ ТЕМА: watch(). Работай с TODO WATCH 1–7.
+// Не меняй обработчики кнопок и computed: они уже связаны с интерфейсом.
+// =====================================================
+
+const SAVE_KEY = 'orbit-01-watch-save-v1'
+const budgetEvent = ref('Пока бюджет не изменялся')
+const panelEvent = ref('Количесство солнечных понелей:2')
+const statusEvent = ref('Состояние станции:станция стабильна')
+const missionEvent = ref('Готовность к  миссие: заблокированно')
+const moduleEvent = ref('Ожидает TODO 4')
+const saveEvent = ref('Автосохранение не реализовано')
+const settings = ref({ notifications: true, compact: false })
+const settingsEvent = ref('Ожидает TODO 7')
+
+// TODO WATCH 6. Восстановление прогресса (выполняется до наблюдателей).
+// Прочитай SAVE_KEY из localStorage. Если ключа нет, оставь исходные значения.
+// Используй JSON.parse и присвой сохранённые значения шести ref.
+// Дополнительно: обработай некорректный JSON и проверь поля на числа.
+function restoreStation() {
+  // Твой код здесь.
+}
+
+restoreStation()
+
+// ГОТОВЫЙ ПРИМЕР: наблюдаем за бюджетом.
+// Первый аргумент — ref (без .value). Второй — callback.
+watch(balance, (newValue, oldValue) => {
+  budgetEvent.value = `Бюджет: ${oldValue} → ${newValue} CR`
+  console.log('[ORBIT] Бюджет:', oldValue, '→', newValue)
+})
+
+// TODO WATCH 1. Отслеживание количества солнечных панелей.
+// Напиши watch для panels. Когда число изменится, обнови panelEvent.
+// Пример результата при первой покупке: «Панели: 3 → 4».
+watch(balance, (newValue, oldValue) => {
+  panelEvent.value = `Количество солнечных панелей ${oldValue} → ${newValue} CR`
+  console.log('[ORBIT] Бюджет:', oldValue, '→', newsValue)
+})
+// TODO WATCH 2. Отслеживание вычисляемого состояния станции.
+// Напиши watch для stationStatus. Записывай в statusEvent переход между статусами.
+// Например: «Станция стабильна → Низкий запас энергии».
+watch(balance, (newValue, oldValue) => {
+  statusEvent.value = `Станция стабильна ${oldValue} → ${newValue}Низкий запас энергии CR`
+  console.log('[ORBIT] Станция стабильна', oldValue, '→', 'Низкий запас энергии, {newValue}')})
+// TODO WATCH 3. Готовность к миссии.
+watch(canLaunch,(newValue,oldValue) =>{
+  if (canLaunch.value==true){
+    missionEvent.value = 'Экспедиция готова'
+  }
+  else{
+    missionEvent.value='Экспидиция заблокировна'
+  }
+})
+// Отслеживай canLaunch. Записывай в missionEvent «Экспедиция готова»
+// или «Экспедиция заблокирована». Используй immediate: true,
+// чтобы сообщение появилось сразу после запуска страницы.
+
+// TODO WATCH 4. Наблюдение за несколькими источниками.
+// Напиши ОДИН watch за массивом [labs, homes, crew, expeditions].
+// При изменении любого значения запиши в moduleEvent все четыре
+// актуальных числа, например «Лаб: 2, Жильё: 2, Экипаж: 4, Миссий: 0».
+
+// TODO WATCH 5. Автосохранение всех ресурсов.
+// Напиши ОДИН watch за [panels, labs, homes, crew, balance, expeditions].
+// В callback сформируй объект с одноимёнными полями и сериализуй через JSON.stringify.
+// Запиши строку в localStorage под ключом SAVE_KEY.
+// Обнови saveEvent: «Прогресс сохранён». Не сохраняй computed или строки телеметрии.
+// После этого выполни TODO 6.
+
+// TODO WATCH 7 (бонус). Глубокое наблюдение.
+// Напиши watch за settings с параметром deep: true.
+// При переключении любого флажка обнови settingsEvent:
+// «Уведомления: вкл/выкл, Компактный режим: вкл/выкл».
+// Не нужно реализовывать само поведение настроек: это тестовый стенд.
 
 // =====================================================
 // ГОТОВАЯ ЧАСТЬ: действия пользователя и интерфейс.
@@ -113,7 +183,7 @@ const stationLevel = computed(() => {
 // =====================================================
 
 function buy(target, cost, allowed) {
-  // Дополнительная защита бюджета, пока TODO не выполнены.
+  // Дополнительная защита бюджета.
   if (!allowed || balance.value < cost) return
   balance.value -= cost
   target.value++
@@ -217,6 +287,39 @@ function resetStation() {
         <button class="launch" :disabled="!canLaunch" @click="launchExpedition">Запустить экспедицию</button>
       </section>
     </div>
-    <footer>ORBIT-01 / Vue 3 · Практика computed()</footer>
+    <section class="panel watch-panel" aria-label="Практика watch">
+      <header class="section-head">
+        <div><span class="eyebrow">03 / WATCH LAB</span><h2>Телеметрия и автосохранение</h2></div>
+        <span class="mission-label">{{ saveEvent }}</span>
+      </header>
+      <p>Изменяй состояние станции и наблюдай за реакцией каждого наблюдателя.</p>
+      <div class="watch-grid">
+        <article class="watch-item"><h3>Пример · Бюджет</h3><p>{{ budgetEvent }}</p></article>
+        <article class="watch-item"><h3>TODO 1 · Панели</h3><p>{{ panelEvent }}</p></article>
+        <article class="watch-item"><h3>TODO 2 · Состояние станции</h3><p>{{ statusEvent }}</p></article>
+        <article class="watch-item"><h3>TODO 3 · Готовность к миссии</h3><p>{{ missionEvent }}</p></article>
+        <article class="watch-item"><h3>TODO 4 · Сводка ресурсов</h3><p>{{ moduleEvent }}</p></article>
+        <article class="watch-item"><h3>TODO 5–6 · Сохранение и загрузка</h3><p>{{ saveEvent }}</p></article>
+      </div>
+      <div class="watch-settings">
+        <h3>TODO 7 · Вложенные настройки</h3>
+        <label><input type="checkbox" v-model="settings.notifications"> Уведомления</label>
+        <label><input type="checkbox" v-model="settings.compact"> Компактный режим</label>
+        <p>{{ settingsEvent }}</p>
+      </div>
+    </section>
+    <footer>ORBIT-01 / Vue 3 · Практика watch()</footer>
   </main>
 </template>
+
+<style scoped>
+.watch-panel { margin-top: 14px; }
+.watch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 16px; }
+.watch-item { background: #0e1b2d; border: 1px solid var(--border); border-radius: 10px; padding: 14px; min-width: 0; }
+.watch-item h3, .watch-settings h3 { font-size: 14px; color: var(--accent); margin-bottom: 7px; }
+.watch-item p, .watch-settings p { overflow-wrap: anywhere; }
+.watch-settings { margin-top: 16px; padding-top: 15px; border-top: 1px solid var(--border); }
+.watch-settings label { display: inline-flex; align-items: center; gap: 7px; margin: 2px 20px 10px 0; font-size: 14px; }
+.watch-settings input { accent-color: #7ce2d0; }
+.watch-panel .section-head { flex-wrap: wrap; }
+</style>
